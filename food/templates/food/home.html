@@ -1,0 +1,257 @@
+{% extends 'food/base.html' %}
+
+{% block title %}Home - Food Cart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .home-container {
+        width: 100%;
+        max-width: 1200px;
+    }
+
+    .welcome-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .welcome-section h1 {
+        color: #333;
+        margin-bottom: 1rem;
+        font-size: 2.5rem;
+    }
+
+    .welcome-section p {
+        color: #666;
+        font-size: 1.1rem;
+        line-height: 1.8;
+    }
+
+    .section-title {
+        color: white;
+        font-size: 2rem;
+        margin: 2rem 0 1.5rem 0;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .food-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .food-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .food-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .food-icon {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+        text-align: center;
+        font-size: 4rem;
+        color: white;
+    }
+
+    .food-info {
+        padding: 1.5rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .food-name {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .food-description {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+        flex-grow: 1;
+        line-height: 1.5;
+    }
+
+    .food-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #eee;
+        padding-top: 1rem;
+        margin-top: 1rem;
+    }
+
+    .food-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #667eea;
+    }
+
+    .btn-add-cart {
+        padding: 0.5rem 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-add-cart:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .empty-state {
+        background: white;
+        padding: 3rem;
+        border-radius: 10px;
+        text-align: center;
+        color: #666;
+    }
+
+    .empty-state h2 {
+        color: #333;
+        margin-bottom: 1rem;
+        font-size: 1.8rem;
+    }
+
+    .empty-state p {
+        margin-bottom: 1.5rem;
+        font-size: 1.1rem;
+    }
+
+    .btn-add-food {
+        padding: 0.75rem 2rem;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: transform 0.2s ease;
+        font-size: 1rem;
+    }
+
+    .btn-add-food:hover {
+        transform: translateY(-2px);
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+        color: #666;
+        font-size: 0.95rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="home-container">
+    <div class="welcome-section">
+        <h1>Welcome to Food Cart! 🍕</h1>
+        <p>Your favorite food ordering platform is ready to serve you delicious meals</p>
+    </div>
+
+    <div class="features">
+        <a href="#available-foods" style="text-decoration: none;">
+            <div class="feature-card" style="cursor: pointer; transition: transform 0.3s ease;">
+                <div class="feature-icon">🍔</div>
+                <h3>Wide Selection</h3>
+                <p>Browse and choose from delicious food items</p>
+            </div>
+        </a>
+
+        <a href="{% url 'view_cart' %}" style="text-decoration: none;">
+            <div class="feature-card" style="cursor: pointer; transition: transform 0.3s ease;">
+                <div class="feature-icon">⚡</div>
+                <h3>Add to Cart</h3>
+                <p>Easily add items to your cart</p>
+            </div>
+        </a>
+
+        <a href="{% url 'payment' %}" style="text-decoration: none;">
+            <div class="feature-card" style="cursor: pointer; transition: transform 0.3s ease;">
+                <div class="feature-icon">💳</div>
+                <h3>Easy Payment</h3>
+                <p>Multiple payment options available</p>
+            </div>
+        </a>
+    </div>
+
+    {% if foods %}
+        <h2 class="section-title" id="available-foods">🍽️ Available Foods</h2>
+        <div class="food-grid">
+            {% for food in foods %}
+                <div class="food-card">
+                    <div class="food-icon">🍽️</div>
+                    <div class="food-info">
+                        <div class="food-name">{{ food.name }}</div>
+                        <div class="food-description">{{ food.description }}</div>
+                        <div class="food-footer">
+                            <div class="food-price">₹{{ food.price|floatformat:0 }}</div>
+                            <a href="{% url 'add_to_cart' food.id %}" class="btn-add-cart">Add to Cart</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>📭 No Foods Available</h2>
+            <p>There are no food items available yet. Be the first to add one!</p>
+            <a href="{% url 'add_food' %}" class="btn-add-food">+ Add First Food</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,372 @@
+{% extends 'food/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Dashboard - Food Cart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        width: 100%;
+        max-width: 1200px;
+    }
+
+    .dashboard-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .dashboard-header h1 {
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 2.2rem;
+    }
+
+    .dashboard-header p {
+        color: #666;
+        font-size: 1.05rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        border-top: 4px solid #667eea;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-card.cart {
+        border-top-color: #28a745;
+    }
+
+    .stat-card.food {
+        border-top-color: #ffc107;
+    }
+
+    .stat-card.total {
+        border-top-color: #dc3545;
+    }
+
+    .stat-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .stat-value {
+        color: #333;
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .stat-description {
+        color: #999;
+        font-size: 0.9rem;
+    }
+
+    .section-title {
+        color: white;
+        font-size: 1.8rem;
+        margin: 2rem 0 1.5rem 0;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .cart-section {
+        background: white;
+        border-radius: 10px;
+        padding: 2rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .cart-section h2 {
+        color: #333;
+        margin-bottom: 1.5rem;
+        font-size: 1.5rem;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 1rem;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 2rem;
+        color: #666;
+    }
+
+    .empty-message p {
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .cart-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .cart-item-row:last-child {
+        border-bottom: none;
+    }
+
+    .cart-item-info {
+        flex-grow: 1;
+    }
+
+    .cart-item-name {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.3rem;
+    }
+
+    .cart-item-price {
+        color: #666;
+        font-size: 0.95rem;
+    }
+
+    .cart-item-qty {
+        background: #f0f0f0;
+        padding: 0.3rem 0.8rem;
+        border-radius: 4px;
+        color: #333;
+        font-weight: 600;
+        margin: 0 1rem;
+    }
+
+    .cart-item-total {
+        color: #667eea;
+        font-weight: 700;
+        font-size: 1.1rem;
+        min-width: 100px;
+        text-align: right;
+    }
+
+    .cart-summary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-top: 1.5rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.8rem;
+        font-size: 1.05rem;
+    }
+
+    .summary-total {
+        font-size: 1.5rem;
+        font-weight: 700;
+        border-top: 2px solid rgba(255, 255, 255, 0.3);
+        padding-top: 1rem;
+        margin-top: 1rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 5px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: transform 0.2s ease;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .no-items-info {
+        background: #e8f1ff;
+        padding: 1.5rem;
+        border-radius: 8px;
+        text-align: center;
+        border-left: 4px solid #667eea;
+        margin-bottom: 1.5rem;
+    }
+
+    .no-items-info p {
+        color: #333;
+        margin-bottom: 1rem;
+        font-size: 1.05rem;
+    }
+
+    .food-stats {
+        background: #fff3cd;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #ffc107;
+    }
+
+    .food-stats p {
+        color: #856404;
+        margin-bottom: 0.5rem;
+        font-size: 1.05rem;
+    }
+
+    .food-stats strong {
+        color: #654321;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1>📊 Dashboard</h1>
+        <p>Welcome back, {{ user.first_name|default:user.username }}! Here's your overview.</p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card cart">
+            <div class="stat-icon">🛒</div>
+            <div class="stat-label">Cart Items</div>
+            <div class="stat-value">{{ cart_count }}</div>
+            <div class="stat-description">Items in your cart</div>
+        </div>
+
+        <div class="stat-card total">
+            <div class="stat-icon">💰</div>
+            <div class="stat-label">Cart Total</div>
+            <div class="stat-value">₹{{ cart_total|floatformat:0 }}</div>
+            <div class="stat-description">Total cart amount</div>
+        </div>
+
+        <div class="stat-card food">
+            <div class="stat-icon">🍽️</div>
+            <div class="stat-label">Available Foods</div>
+            <div class="stat-value">{{ total_foods }}</div>
+            <div class="stat-description">Food items available</div>
+        </div>
+    </div>
+
+    <!-- Cart Overview -->
+    <h2 class="section-title">🛍️ Your Cart Overview</h2>
+    
+    <div class="cart-section">
+        {% if cart_items %}
+            <h2>Items in Cart</h2>
+            
+            <div class="food-stats">
+                <p><strong>Total Items:</strong> {{ cart_items|length }} | <strong>Total Value:</strong> ₹{{ cart_total|floatformat:0 }}</p>
+            </div>
+
+            <div>
+                {% for item in cart_items %}
+                    <div class="cart-item-row">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">{{ item.food.name }}</div>
+                            <div class="cart-item-price">₹{{ item.food.price|floatformat:0 }} per item</div>
+                        </div>
+                        <div class="cart-item-qty">Qty: {{ item.quantity }}</div>
+                        <div class="cart-item-total">₹{{ item.food.price|mul:item.quantity|floatformat:0 }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Items Count:</span>
+                    <span>{{ cart_items|length }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Total Quantity:</span>
+                    <span>{% with total_qty=0 %}
+                        {% for item in cart_items %}
+                            {{ item.quantity }}{{ not forloop.last|yesno:"," }}
+                        {% endfor %}
+                    {% endwith %}</span>
+                </div>
+                <div class="summary-total">
+                    Total Amount: ₹{{ cart_total|floatformat:0 }}
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="{% url 'view_cart' %}" class="btn btn-primary">View Full Cart</a>
+                <a href="{% url 'home' %}" class="btn btn-secondary">Continue Shopping</a>
+            </div>
+        {% else %}
+            <div class="no-items-info">
+                <p>📭 Your cart is currently empty!</p>
+                <p>Start adding delicious food items to your cart.</p>
+                <a href="{% url 'home' %}" class="btn btn-success">🛍️ Go Shopping Now</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Actions -->
+    <h2 class="section-title">⚡ Quick Actions</h2>
+    <div class="action-buttons" style="margin-top: 1rem; margin-bottom: 2rem;">
+        <a href="{% url 'home' %}" class="btn btn-primary">Browse Foods</a>
+        <a href="{% url 'add_food' %}" class="btn btn-success">Add New Food</a>
+        <a href="{% url 'view_cart' %}" class="btn btn-secondary">View Cart</a>
+    </div>
+</div>
+
+<style>
+    .cart-item-qty {
+        background: #f0f0f0;
+        padding: 0.3rem 0.8rem;
+        border-radius: 4px;
+        color: #333;
+        font-weight: 600;
+        margin: 0 1rem;
+        display: inline-block;
+    }
+</style>
+{% endblock %}

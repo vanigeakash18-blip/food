@@ -1,0 +1,322 @@
+{% extends 'food/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Payment - Food Cart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-container {
+        width: 100%;
+        max-width: 900px;
+    }
+
+    .payment-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .payment-header h1 {
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 2rem;
+    }
+
+    .payment-header p {
+        color: #666;
+        font-size: 1.05rem;
+    }
+
+    .payment-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .order-summary {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .order-summary h2 {
+        color: #333;
+        margin-bottom: 1.5rem;
+        font-size: 1.5rem;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 1rem;
+    }
+
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .order-item:last-child {
+        border-bottom: none;
+    }
+
+    .item-info {
+        flex-grow: 1;
+    }
+
+    .item-name {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .item-qty {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .item-price {
+        color: #667eea;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .order-total {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-top: 1.5rem;
+        text-align: right;
+    }
+
+    .total-label {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .total-amount {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .payment-methods {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .payment-methods h2 {
+        color: #333;
+        margin-bottom: 1.5rem;
+        font-size: 1.5rem;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 1rem;
+    }
+
+    .payment-option {
+        margin-bottom: 1rem;
+    }
+
+    .payment-option input[type="radio"] {
+        margin-right: 1rem;
+        cursor: pointer;
+    }
+
+    .payment-option label {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border: 2px solid #eee;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .payment-option input[type="radio"]:checked + label {
+        border-color: #667eea;
+        background: #f0f4ff;
+    }
+
+    .method-icon {
+        font-size: 1.8rem;
+        margin-right: 1rem;
+        min-width: 40px;
+    }
+
+    .method-details h3 {
+        color: #333;
+        margin-bottom: 0.2rem;
+        font-weight: 600;
+    }
+
+    .method-details p {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 1rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 3rem;
+        background: white;
+        border-radius: 10px;
+        color: #666;
+    }
+
+    .empty-message h2 {
+        color: #333;
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .payment-content {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-header">
+        <h1>💳 Payment Page</h1>
+        <p>Complete your order by selecting a payment method</p>
+    </div>
+
+    {% if items %}
+        <div class="payment-content">
+            <!-- Order Summary -->
+            <div class="order-summary">
+                <h2>📋 Order Summary</h2>
+                
+                {% for item in items %}
+                    <div class="order-item">
+                        <div class="item-info">
+                            <div class="item-name">{{ item.food.name }}</div>
+                            <div class="item-qty">Qty: {{ item.quantity }}</div>
+                        </div>
+                        <div class="item-price">₹{{ item.food.price|mul:item.quantity|floatformat:0 }}</div>
+                    </div>
+                {% endfor %}
+
+                <div class="order-total">
+                    <div class="total-label">Total Amount:</div>
+                    <div class="total-amount">₹{{ total|floatformat:0 }}</div>
+                </div>
+            </div>
+
+            <!-- Payment Methods -->
+            <div class="payment-methods">
+                <h2>🔐 Select Payment Method</h2>
+                
+                <form method="POST" action="{% url 'payment' %}">
+                    {% csrf_token %}
+
+                    <div class="payment-option">
+                        <input type="radio" id="credit_card" name="payment_method" value="Credit Card" required>
+                        <label for="credit_card">
+                            <div class="method-icon">💳</div>
+                            <div class="method-details">
+                                <h3>Credit Card</h3>
+                                <p>Visa, Mastercard, Amex</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="debit_card" name="payment_method" value="Debit Card" required>
+                        <label for="debit_card">
+                            <div class="method-icon">🏦</div>
+                            <div class="method-details">
+                                <h3>Debit Card</h3>
+                                <p>All Indian Banks</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="upi" name="payment_method" value="UPI" required>
+                        <label for="upi">
+                            <div class="method-icon">📱</div>
+                            <div class="method-details">
+                                <h3>UPI</h3>
+                                <p>Google Pay, PhonePe, BHIM</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- <div class="payment-option">
+                        <input type="radio" id="wallet" name="payment_method" value="Digital Wallet" required>
+                        <label for="wallet">
+                            <div class="method-icon">🎫</div>
+                            <div class="method-details">
+                                <h3>Digital Wallet</h3>
+                                <p>Paytm, Amazon Pay</p>
+                            </div>
+                        </label>
+                    </div> -->
+
+                    <div class="payment-option">
+    <input type="radio" id="cash_delivery" name="payment_method" value="Cash on Delivery" required>
+    <label for="cash_delivery">
+        <div class="method-icon">💰</div>
+        <div class="method-details">
+            <h3>Cash on Delivery</h3>
+            <p>Pay when order arrives</p>
+        </div>
+    </label>
+</div>
+                    <div class="action-buttons">
+                        <a href="{% url 'view_cart' %}" class="btn btn-secondary">← Back to Cart</a>
+                        <button type="submit" class="btn btn-primary">Pay ₹{{ total|floatformat:0 }} →</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-message">
+            <h2>📭 Your Cart is Empty</h2>
+            <p>Add items to your cart before proceeding to payment.</p>
+            <a href="{% url 'home' %}" class="btn btn-primary" style="margin-top: 1.5rem; max-width: 200px;">🛍️ Go Shopping</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
